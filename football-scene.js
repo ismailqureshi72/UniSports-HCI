@@ -1,4 +1,4 @@
-import { drawPortrait } from './football-portrait.js';
+import { drawPortrait } from './football-portrait.js?v=3';
 
 // The actors are drawn with a handful of pressure-sensitive ink strokes.
 // Positions are in metres: x across the pitch, y up, z toward the goal.
@@ -523,105 +523,6 @@ function hair(ctx,point,head,look,side,size,fill,ink) {
   }
 }
 
-function drawJerseyNumber(ctx,point,shirt,shoulderAxis,longitude,look,size) {
-  if (look > .35) return;
-  const ringData = shirt.map(([center,width,thickness],i) => {
-    const up = unit(subtract(shirt[Math.min(i+1,shirt.length-1)][0],shirt[Math.max(0,i-1)][0]));
-    const lateral = unit(shoulderAxis.map((v,j) => v-up[j]*dot(shoulderAxis,up)));
-    return { center, width, thickness, lateral, normal: cross(lateral,up) };
-  });
-  const surface = (angle,ringPos) => {
-    const clamped = Math.max(0,Math.min(ringData.length-1,ringPos));
-    const i = Math.min(ringData.length-2,Math.floor(clamped)), f = clamped-i;
-    const a = ringData[i], b = ringData[i+1];
-    const center = between(a.center,b.center,f);
-    const width = mix(a.width,b.width,f), thickness = mix(a.thickness,b.thickness,f);
-    const lateral = unit(between(a.lateral,b.lateral,f)), normal = unit(between(a.normal,b.normal,f));
-    return point(center.map((v,j) => v+width*Math.sin(angle)*lateral[j]+thickness*Math.cos(angle)*normal[j]));
-  };
-  const backAngle = longitude < 0 ? -PI : PI;
-  const toCanvas = ([u,v]) => surface(backAngle+u,mix(2.46,1.24,v));
-  const addLoop = segments => {
-    const pts = [];
-    for (const seg of segments) {
-      const steps = seg.length === 3 ? 8 : 3;
-      for (let s = 0; s < steps; s++) {
-        const t = s/steps;
-        pts.push(seg.length === 3
-          ? between(between(seg[0],seg[1],t),between(seg[1],seg[2],t),t)
-          : between(seg[0],seg[1],t));
-      }
-    }
-    const mapped = pts.map(toCanvas);
-    ctx.moveTo(...mapped[0]);
-    for (let i = 1; i < mapped.length; i++) ctx.lineTo(...mapped[i]);
-    ctx.closePath();
-  };
-  const one = [
-    [[-.60,.14],[-.60,.02],[-.47,.00]],
-    [[-.47,.00],[-.30,.00]],
-    [[-.30,.00],[-.25,.00],[-.25,.05]],
-    [[-.25,.05],[-.25,.95]],
-    [[-.25,.95],[-.25,1.00],[-.30,1.00]],
-    [[-.30,1.00],[-.39,1.00]],
-    [[-.39,1.00],[-.44,1.00],[-.44,.95]],
-    [[-.44,.95],[-.44,.20]],
-    [[-.44,.20],[-.44,.17],[-.48,.18]],
-    [[-.48,.18],[-.55,.21],[-.60,.14]],
-  ];
-  const zeroOuter = [
-    [[-.17,.28],[-.17,.00],[.15,.00]],
-    [[.15,.00],[.47,.00],[.47,.28]],
-    [[.47,.28],[.47,.72]],
-    [[.47,.72],[.47,1.00],[.15,1.00]],
-    [[.15,1.00],[-.17,1.00],[-.17,.72]],
-    [[-.17,.72],[-.17,.28]],
-  ];
-  const zeroInner = [
-    [[-.01,.36],[-.01,.64]],
-    [[-.01,.64],[-.01,.79],[.15,.79]],
-    [[.15,.79],[.31,.79],[.31,.64]],
-    [[.31,.64],[.31,.36]],
-    [[.31,.36],[.31,.21],[.15,.21]],
-    [[.15,.21],[-.01,.21],[-.01,.36]],
-  ];
-
-  ctx.save();
-  const visLo = longitude-PI/2, visHi = longitude+PI/2;
-  const edge = ringData.map((_,i) => surface(visLo,i));
-  const returnEdge = ringData.toReversed().map((_,i) => surface(visHi,ringData.length-1-i));
-  ctx.beginPath();
-  ctx.moveTo(...edge[0]);
-  for (const p of [...edge.slice(1),...returnEdge]) ctx.lineTo(...p);
-  ctx.closePath();
-  ctx.clip();
-
-  ctx.beginPath();
-  addLoop(one);
-  addLoop(zeroOuter);
-  addLoop(zeroInner);
-  ctx.strokeStyle = '#edf3f8';
-  ctx.lineWidth = Math.max(.8,size*.0055);
-  ctx.lineJoin = 'round';
-  ctx.stroke();
-  ctx.fillStyle = '#1c2d5c';
-  ctx.fill('evenodd');
-
-  ctx.fillStyle = '#edf3f8';
-  for (const wedge of [
-    [[-.245,.57],[-.245,.52],[-.335,.44],[-.345,.46]],
-    [[.305,.56],[.305,.51],[.395,.43],[.405,.45]],
-  ]) {
-    const pts = wedge.map(toCanvas);
-    ctx.beginPath();
-    ctx.moveTo(...pts[0]);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(...pts[i]);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
 function athlete(ctx,view,feet,pose,role='runner') {
   const away = role !== 'runner';
   const keeper = role === 'keeper';
@@ -772,7 +673,6 @@ function athlete(ctx,view,feet,pose,role='runner') {
         ctx.closePath();ctx.fillStyle='#d6e2e8';ctx.fill();
       }
     }
-    drawJerseyNumber(ctx,point,shirt,shoulderAxis,longitude,look,size);
     ctx.restore();
     volume([[between(shoulders,neck,.80),.076,.070],[neck,.061,.062]],'#2c3c61',.004,shoulderAxis);
   }
