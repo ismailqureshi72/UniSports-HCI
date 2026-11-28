@@ -1,13 +1,13 @@
 import {
   clock, dayOf, fees, getCategory, getMatch, getSport, isOpen, matches, sports,
-} from "./data.js";
+} from "./data.js?v=3";
 
-import { bracket, matchRow, renderFixtures, renderMatch, scheduleFilters } from "./fixtures.js";
-import { registerLabel, renderRegistration } from "./registration.js";
-import { findEntry, renderEntries } from "./entries.js";
-import { enableSharing, href, longDate, shareControl, shortDate, timeLabel } from "./ui.js";
+import { bracket, matchRow, renderFixtures, renderMatch, scheduleFilters } from "./fixtures.js?v=3";
+import { registerLabel, renderRegistration } from "./registration.js?v=3";
+import { findEntry, renderEntries } from "./entries.js?v=3";
+import { enableSharing, enhanceSelects, href, longDate, shareControl, shortDate, timeLabel } from "./ui.js?v=3";
 
-import { icon, sportMark } from "./graphics.js";
+import { icon, sportMark } from "./graphics.js?v=3";
 
 const main = document.querySelector("main");
 const eligibilityOptions = [
@@ -160,6 +160,7 @@ function renderHome(filters) {
     updateFilters();
   });
   for (const [key, value] of filters) form.elements[key].value = value;
+  enhanceSelects(form);
   renderBoard(filters);
 }
 
