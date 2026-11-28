@@ -1,4 +1,4 @@
-import { renderPlay } from './football-scene.js?v=4';
+import { renderPlay } from './football-scene.js?v=5';
 
 const story = document.querySelector('[data-story]');
 const canvas = story.querySelector('[data-pitch]');
